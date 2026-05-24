@@ -1,0 +1,20 @@
+import { useSearchParams } from 'next/navigation';
+import type { ReactNode } from 'react';
+
+type ContentLayoutProps = {
+  children: ReactNode;
+  title?: string;
+};
+
+export const ContentLayout = ({ children, title = '' }: ContentLayoutProps) => {
+  return (
+    <div className="py-6">
+      <div className="flex justify-between mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
+        <h1 className="text-2xl md:text-3xl font-semibold text-white">{title}</h1>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8">
+        {children}
+      </div>
+    </div>
+  );
+};

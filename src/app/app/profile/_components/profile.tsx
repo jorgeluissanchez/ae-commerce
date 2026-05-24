@@ -1,7 +1,7 @@
 'use client';
 
 import { UpdateProfile } from '@/features/users/components/update-profile';
-import { useUser } from '@/lib/auth';
+import { useUser } from '@/core/lib/auth';
 
 type EntryProps = {
   label: string;

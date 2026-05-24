@@ -18,6 +18,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/core/components/ui/sidebar";
+import { NavUser } from "@/app/app/_components/nav-user";
 import { useUser } from "@/core/lib/auth";
 import { paths } from "@/core/config/paths";
 import "@/features/landing/index.css";
@@ -87,7 +88,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter suppressHydrationWarning>
-        
+        <NavUser user={data.user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
