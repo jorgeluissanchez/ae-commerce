@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { Button } from "@/core/components/ui/button";
 
@@ -48,6 +50,7 @@ export default function Home() {
               alt="Vercel logomark"
               width={16}
               height={16}
+              style={{ width: "16px", height: "16px" }}
             />
             Deploy Now
           </a>
