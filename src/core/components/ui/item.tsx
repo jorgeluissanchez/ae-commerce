@@ -22,7 +22,6 @@ function ItemGroup({ className, ...props }: ComponentProps<"div">) {
 function ItemSeparator({
   className,
   ...props
-}: React.ComponentProps<typeof Separator>) {
 }: ComponentProps<typeof Separator>) {
   return (
     <Separator
@@ -101,7 +100,6 @@ function ItemMedia({
   className,
   variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>) {
 }: ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>) {
   return (
     <div

@@ -1,10 +1,10 @@
 "use client"
 
-import * as React from "react"
 import { OTPInput, OTPInputContext } from "input-otp"
+import * as React from "react"
 
+import { Separator } from "@/core/components/ui/separator"
 import { cn } from "@/core/lib/utils"
-import { MinusIcon } from "lucide-react"
 
 function InputOTP({
   className,
@@ -72,15 +72,13 @@ function InputOTPSlot({
 
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <Separator
       data-slot="input-otp-separator"
-      className="flex items-center [&_svg:not([class*='size-'])]:size-3.5"
-      role="separator"
+      orientation="vertical"
+      className="mx-2 h-4 w-px shrink-0 [&_svg:not([class*='size-'])]:size-3.5"
       {...props}
     >
-      <MinusIcon
-      />
-    </div>
+    </Separator>
   )
 }
 
