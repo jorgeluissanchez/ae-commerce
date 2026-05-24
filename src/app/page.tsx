@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { toast } from "sonner";
 import { Button } from "@/core/components/ui/button";
 
 export default function Home() {
@@ -65,9 +66,17 @@ export default function Home() {
           <Button
             variant="outline"
             className="w-full md:w-[158px]"
-            onClick={() => alert("Hello, world!")}
+            onClick={() =>
+              toast("Event has been created", {
+                description: "Sunday, December 03, 2023 at 9:00 AM",
+                action: {
+                  label: "Undo",
+                  onClick: () => console.log("Undo"),
+                },
+              })
+            }
           >
-            Click me
+            Show Toast
           </Button>
         </div>
       </main>

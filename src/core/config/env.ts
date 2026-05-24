@@ -1,0 +1,37 @@
+import * as z from "zod";
+
+const createEnv = () => {
+  const EnvSchema = z.object({
+    API_URL: z.string().optional(),
+    ENABLE_API_MOCKING: z.preprocess(
+      (val) => (val === "" || val === null || val === undefined) ? "false" : val,
+      z.enum(["true", "false"]).transform((s) => s === "true")
+    ),
+    APP_URL: z.string().optional().default("http://localhost:3000"),
+    APP_MOCK_API_PORT: z.string().optional().default("8080"),
+  });
+
+  const envVars = {
+    API_URL: process.env.API_URL,
+    ENABLE_API_MOCKING: process.env.NEXT_PUBLIC_ENABLE_API_MOCKING,
+    APP_URL: process.env.NEXT_PUBLIC_URL,
+    APP_MOCK_API_PORT: process.env.NEXT_PUBLIC_MOCK_API_PORT,
+  };
+
+  const parsedEnv = EnvSchema.safeParse(envVars);
+
+  if (!parsedEnv.success) {
+    throw new Error(
+      `Invalid env provided.
+  The following variables are missing or invalid:
+  ${Object.entries(parsedEnv.error.flatten().fieldErrors)
+    .map(([k, v]) => `- ${k}: ${v}`)
+    .join("\n")}
+  `
+    );
+  }
+
+  return parsedEnv.data ?? {};
+};
+
+export const env = createEnv();
