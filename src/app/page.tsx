@@ -13,7 +13,7 @@ type ApiGarment = {
   id: string;
   name: string;
   color: string;
-  colorimetry: { subtono: string; };
+  colorimetry: { subtono: string };
   images: string[];
   sizes_stock: { size: string; stock: number }[];
 };
@@ -44,7 +44,12 @@ export default function Home() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [products, setProducts] = useState<Product[] | null>(null);
+  const [outfitUrl, setOutfitUrl] = useState<string | null>(null);
+
+  const personImageUrl = useRef<string | null>(null);
+  const outfitCache = useRef<Map<string, string>>(new Map());
   const inputId = "photo-upload";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -55,17 +60,32 @@ export default function Home() {
     setPreviewUrl(URL.createObjectURL(file));
     setIsLoading(true);
     setSelected(null);
+    setOutfitUrl(null);
     setProducts(null);
+    personImageUrl.current = null;
+    outfitCache.current.clear();
 
     try {
-      const form = new FormData();
-      form.append("image", file);
-      const colorRes = await fetch("/api/colorimetria", {
-        method: "POST",
-        body: form,
-      });
-      const raw = await colorRes.json();
-      const subtono: string = raw?.subtono ?? String(raw);
+      const colorForm = new FormData();
+      colorForm.append("image", file);
+
+      const personForm = new FormData();
+      personForm.append("person_image", file);
+
+      // Colorimetría y subida de persona en paralelo
+      const [colorRes, uploadRes] = await Promise.all([
+        fetch("/api/colorimetria", { method: "POST", body: colorForm }),
+        fetch("/api/upload-person", { method: "POST", body: personForm }),
+      ]);
+
+      const [colorData, personData] = await Promise.all([
+        colorRes.json(),
+        uploadRes.json(),
+      ]);
+
+      const subtono: string = colorData?.subtono ?? String(colorData);
+      personImageUrl.current =
+        personData?.person_image_url ?? (typeof personData === "string" ? personData : "");
 
       const params = new URLSearchParams({
         category: "camisetas",
@@ -83,7 +103,53 @@ export default function Home() {
     }
   };
 
-  const coverSrc = selected?.modelImage ?? previewUrl;
+  const handleSelectProduct = async (product: Product) => {
+    // Deseleccionar si ya está seleccionado
+    if (selected?.id === product.id) {
+      setSelected(null);
+      setOutfitUrl(null);
+      return;
+    }
+
+    setSelected(product);
+
+    // Revisar caché primero
+    const cached = outfitCache.current.get(product.id);
+    if (cached) {
+      setOutfitUrl(cached);
+      return;
+    }
+
+    // Sin URL de persona no se puede generar
+    if (!personImageUrl.current) return;
+
+    setIsGenerating(true);
+    setOutfitUrl(null);
+
+    try {
+      const form = new FormData();
+      form.append("person_image_url", personImageUrl.current);
+      form.append("product_image_url", product.productImage);
+
+      const res = await fetch("/api/generate-single", {
+        method: "POST",
+        body: form,
+      });
+      const outfitData = await res.json();
+      const url: string =
+        outfitData?.result ?? outfitData?.url ?? (typeof outfitData === "string" ? outfitData : "");
+
+      outfitCache.current.set(product.id, url);
+      setOutfitUrl(url);
+    } catch {
+      // Si falla, mantiene la imagen del modelo
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const coverSrc = outfitUrl ?? previewUrl;
+  const showSpinner = isLoading || isGenerating;
 
   return (
     <div className="min-h-screen bg-white">
@@ -136,13 +202,13 @@ export default function Home() {
                 priority
                 sizes="(max-width: 448px) calc(100vw - 32px), 416px"
               />
-              {isLoading && (
+              {showSpinner && (
                 <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
                   <div className="w-7 h-7 border-2 border-black border-t-transparent rounded-full animate-spin" />
                 </div>
               )}
             </>
-          ) : isLoading ? (
+          ) : showSpinner ? (
             <div className="w-7 h-7 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
           ) : (
             <>
@@ -166,7 +232,6 @@ export default function Home() {
         {/* Shirt thumbnails */}
         <div className="grid grid-cols-4 gap-2 py-4">
           {products === null ? (
-            // Placeholders no interactivos mientras no se haya subido foto
             PLACEHOLDERS.map((src, i) => (
               <div
                 key={`placeholder-${
@@ -193,9 +258,7 @@ export default function Home() {
               <button
                 key={p.id}
                 type="button"
-                onClick={() =>
-                  setSelected((prev) => (prev?.id === p.id ? null : p))
-                }
+                onClick={() => handleSelectProduct(p)}
                 className="w-full"
               >
                 <div
