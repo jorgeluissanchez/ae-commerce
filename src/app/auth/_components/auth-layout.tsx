@@ -2,10 +2,8 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ReactNode, useEffect } from 'react';
-
-import { Link } from '@/components/ui/link';
-import { paths } from '@/config/paths';
-import { useUser } from '@/lib/auth';
+import { paths } from '@/core/config/paths';
+import { useUser } from '@/core/lib/auth';
 
 type LayoutProps = {
   children: ReactNode;

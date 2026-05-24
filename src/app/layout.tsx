@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/core/components/ui/tooltip";
 import type { ReactNode } from "react";
 import { Toaster } from "@/core/components/ui/sonner";
 import { geistSans, geistMono } from "@/core/config/fonts";
+import { ReactQueryProvider } from "@/core/components/providers/react-query-provider";
 
 export const metadata: Metadata = {
   title: "AE-commerce",
@@ -21,12 +22,14 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>
-          <main>
-            {children}
-          </main>
-          <Toaster />
-        </TooltipProvider>
+        <ReactQueryProvider>
+          <TooltipProvider>
+            <main>
+              {children}
+            </main>
+            <Toaster />
+          </TooltipProvider>
+        </ReactQueryProvider>
       </body>
     </html>
   );

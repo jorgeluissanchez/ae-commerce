@@ -1,0 +1,33 @@
+.auth-page {
+  position: relative;
+}
+
+.parallax-slow {
+  animation: parallax-slow 28s linear infinite;
+  will-change: transform;
+}
+
+.glass-card {
+  border: 1px solid hsl(var(--border) / 0.45);
+  border-radius: 1.5rem;
+  background: color-mix(in oklab, hsl(var(--background)) 82%, transparent);
+  box-shadow: 0 24px 80px hsl(var(--foreground) / 0.08);
+  backdrop-filter: blur(22px);
+}
+
+.prismatic-text {
+  background: linear-gradient(90deg, #d946ef 0%, #ec4899 35%, #f59e0b 70%, #22c55e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes parallax-slow {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(-4%, -3%, 0) scale(1.05);
+  }
+}

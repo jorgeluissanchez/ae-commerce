@@ -1,0 +1,1 @@
+export { api, getServerCookies } from "@/core/lib/api-client";
